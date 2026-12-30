@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
 """Cek Scammer: periksa nomor telepon, isi pesan, dan link. Tanpa library tambahan."""
 import json
+import os
 import re
 import sys
+import urllib.request
 from pathlib import Path
 from urllib.parse import urlsplit
 
@@ -106,6 +108,37 @@ def tampilkan(skor, alasan):
     print("Catatan: ini hanya indikasi. Skor rendah belum tentu aman.")
 
 
+def cek_internet(nomor):
+    """Reputasi nomor dari IPQualityScore. Aktif hanya jika IPQS_API_KEY diisi."""
+    kunci = os.environ.get("IPQS_API_KEY", "").strip()
+    if not kunci:
+        print("Cek internet nonaktif (IPQS_API_KEY belum diisi).")
+        return
+    url = f"https://www.ipqualityscore.com/api/json/phone/{kunci}/{nomor}"
+    try:
+        with urllib.request.urlopen(url, timeout=15) as respons:
+            data = json.load(respons)
+        if not data.get("success"):
+            print(f"Layanan menolak: {data.get('message', 'tanpa keterangan')}")
+            return
+    except (OSError, ValueError, AttributeError):
+        # Pesan error asli tidak ditampilkan karena URL-nya memuat API key
+        print("Gagal menghubungi layanan. Periksa internet dan API key.")
+        return
+    ya_tidak = {True: "Ya", False: "Tidak"}
+    print("\nTag dari IPQualityScore:")
+    for label, kolom in (
+        ("Nomor valid", "valid"),
+        ("Penyalahgunaan baru-baru ini", "recent_abuse"),
+        ("Ditandai berisiko", "risky"),
+        ("Ditandai spammer", "spammer"),
+        ("Nomor VOIP", "VOIP"),
+    ):
+        print(f" - {label}: {ya_tidak.get(data.get(kolom), 'Tidak diketahui')}")
+    print(f" - Operator: {data.get('carrier') or 'Tidak diketahui'}")
+    print(f" - Skor penipuan: {data.get('fraud_score', 'Tidak diketahui')}/100")
+
+
 def cek_nomor(teks):
     nomor = normal_nomor(teks)
     if not nomor:
@@ -117,6 +150,7 @@ def cek_nomor(teks):
         print(f" - {c}")
     if not nomor.startswith("62"):
         print("Perhatian: nomor luar negeri.")
+    cek_internet(nomor)
     print("Cek juga di aduannomor.id dan cekrekening.id")
 
 

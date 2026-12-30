@@ -1,7 +1,7 @@
 # Cek Scammer
 
 Alat terminal (Python) untuk memeriksa tanda penipuan pada nomor, pesan, dan link.
-Berjalan offline, tanpa library tambahan, tidak mengirim data ke mana pun.
+Tanpa library tambahan. Berjalan offline, kecuali fitur tag internet (opsional).
 
 ## Yang dibutuhkan
 Python 3.8 atau lebih baru.
@@ -32,6 +32,18 @@ Di Linux pakai `python3`.
 | 3 Cek link | Alamat web | `http://bca-hadiah.example.com` |
 | 4 Lapor nomor | Nomor dan kronologi singkat | disimpan di `laporan.json` |
 | 0 Keluar | | |
+
+## Tag dari internet (opsional)
+1. Daftar di https://www.ipqualityscore.com dan salin API key Anda (cek kuota paketnya).
+2. Isi key di terminal yang sama sebelum menjalankan program:
+
+       export IPQS_API_KEY="key_anda"      # Termux / Linux / Mac
+       set IPQS_API_KEY=key_anda           # Windows Command Prompt
+
+3. Jalankan program, pilih menu 1.
+
+Nomor yang dicek dikirim ke IPQualityScore. Jangan tulis API key di dalam kode atau mengunggahnya.
+Ini penilaian risiko, bukan tag nama seperti Getcontact, dan bisa salah.
 
 ## Membaca hasil
 - **TINGGI (60-100):** jangan balas, jangan klik, jangan transfer.
